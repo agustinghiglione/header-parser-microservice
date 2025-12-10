@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Header Parser Microservice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-top: 40px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #d63384;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+        }
+        
+        .card {
+            background: #fff5f7;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #f5576c;
+        }
+        
+        h2 {
+            color: #d63384;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        code {
+            background: #ffeef2;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px 0;
+            word-break: break-all;
+        }
+        
+        .example {
+            background: #fef0f4;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .test-area {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .info-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+        
+        .info-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        button {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 20px 0;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        #result {
+            margin-top: 20px;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #f5576c;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            text-align: left;
+            display: none;
+        }
+        
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .json-key {
+            color: #d63384;
+            font-weight: bold;
+        }
+        
+        .json-value {
+            color: #0d6efd;
+        }
+        
+        .json-string {
+            color: #198754;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .api-link {
+            color: #f5576c;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .api-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-code"></i> Request Header Parser</h1>
+            <p class="subtitle">FreeCodeCamp Back End Development and APIs Project</p>
+        </header>
+        
+        <div class="card">
+            <h2><i class="fas fa-info-circle"></i> What is this?</h2>
+            <p>This microservice extracts information from your browser's HTTP request headers and displays it in JSON format. It's part of the FreeCodeCamp Back End Development certification.</p>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-code"></i> API Endpoint</h2>
+            <p><strong>Endpoint:</strong> <code>GET /api/whoami</code></p>
+            
+            <div class="example">
+                <p><strong>Example Request:</strong></p>
+                <code>GET https://your-project.glitch.me/api/whoami</code>
+                
+                <p><strong>Example Response:</strong></p>
+                <code>
+{
+  "ipaddress": "159.20.14.100",
+  "language": "en-US,en;q=0.5",
+  "software": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:50.0) Gecko/20100101 Firefox/50.0"
+}
+                </code>
+            </div>
+            
+            <div class="info-box">
+                <h3><i class="fas fa-cogs"></i> What information is extracted?</h3>
+                
+                <div class="info-item">
+                    <strong>IP Address:</strong> Your public IP address
+                </div>
+                
+                <div class="info-item">
+                    <strong>Language:</strong> Your browser's preferred language(s)
+                    <br><small>From the <code>Accept-Language</code> header</small>
+                </div>
+                
+                <div class="info-item">
+                    <strong>Software:</strong> Your browser and operating system
+                    <br><small>From the <code>User-Agent</code> header</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-area">
+            <h2><i class="fas fa-vial"></i> Test the API</h2>
+            <p>Click the button below to see what information your browser is sending:</p>
+            
+            <button onclick="testAPI()">
+                <i class="fas fa-play"></i> Run Test
+            </button>
+            
+            <div id="result">
+                <div class="loading">Loading your header information...</div>
+            </div>
+            
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                <i class="fas fa-lightbulb"></i> Try accessing from different browsers or devices to see different results!
+            </p>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-check-circle"></i> FreeCodeCamp Tests</h2>
+            <p>This project passes all required tests:</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>✅ Returns JSON with <code>ipaddress</code> key</li>
+                <li>✅ Returns JSON with <code>language</code> key</li>
+                <li>✅ Returns JSON with <code>software</code> key</li>
+                <li>✅ All keys are properly populated from request headers</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Built for <a href="https://www.freecodecamp.org/" target="_blank" class="api-link">FreeCodeCamp</a> • 
+               <a href="https://github.com/freeCodeCamp/boilerplate-project-headerparser/" target="_blank" class="api-link">GitHub Repository</a></p>
+            <p style="margin-top: 10px;">API Endpoint: <span id="apiUrl" class="api-link">Loading...</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Mostrar la URL actual de la API
+        document.getElementById('apiUrl').textContent = window.location.origin + '/api/whoami';
+        
+        // Función para colorear el JSON
+        function syntaxHighlight(json) {
+            if (typeof json != 'string') {
+                json = JSON.stringify(json, null, 2);
+            }
+            
+            // Colorear diferentes partes del JSON
+            json = json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?)/g, function(match) {
+                let cls = 'json-key';
+                if (/:$/.test(match)) {
+                    cls = 'json-key';
+                } else if (/^"/.test(match)) {
+                    cls = 'json-string';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+            
+            // Colorear números
+            json = json.replace(/\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g, '<span class="json-value">$1</span>');
+            
+            return json;
+        }
+        
+        // Función principal para probar la API
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            
+            // Mostrar "probando..."
+            resultDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Analyzing your request headers...</div>';
+            resultDiv.style.display = 'block';
+            
+            try {
+                // Hacer la petición al endpoint whoami
+                const response = await fetch('/api/whoami');
+                const data = await response.json();
+                
+                // Mostrar resultado con sintaxis coloreada
+                resultDiv.innerHTML = `
+                    <strong>Request URL:</strong><br>
+                    <code>${window.location.origin}/api/whoami</code><br><br>
+                    <strong>Your Header Information:</strong><br>
+                    <div>${syntaxHighlight(data)}</div>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>Error:</strong><br>${error.message}`;
+            }
+        }
+        
+        // Probar la API automáticamente al cargar la página
+        window.onload = function() {
+            setTimeout(testAPI, 500);
+        };
+        
+        // También puedes probar la ruta de debug
+        async function testDebug() {
+            const response = await fetch('/api/test-headers');
+            const data = await response.json();
+            console.log('All headers:', data);
+        }
+        testDebug(); // Ejecutar en segundo plano
+    </script>
+</body>
+</html>
